@@ -1,0 +1,22 @@
+# Développement local uniquement. Odoo n'est pas lancé ici.
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "127.0.0.1:1883:1883"
+    volumes:
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    restart: unless-stopped
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-smartfactory}
+      POSTGRES_USER: ${POSTGRES_USER:-smartfactory}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configurer POSTGRES_PASSWORD dans .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - sf_db_data:/var/lib/postgresql/data
+    restart: unless-stopped
+volumes:
+  sf_db_data:
