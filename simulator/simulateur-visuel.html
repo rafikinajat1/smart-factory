@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Simulateur MP-01</title>
+</head>
+
+<body>
+    <h1>Simulateur virtuel — MP-01</h1>
+    <p>Maquette : aucune mesure n'est encore envoyée.</p>
+
+    <p>
+        <label for="temperature">Température (°C) :</label>
+        <input id="temperature" type="range" min="0" max="100" step="1" value="45">
+        <output id="valeur-temperature">45</output> °C
+    </p>
+
+    <p>
+        <label for="vibration">Vibration (g) :</label>
+        <input id="vibration" type="range" min="0" max="1" step="0.01" value="0.10">
+        <output id="valeur-vibration">0.10</output> g
+    </p>
+
+    <script>
+        const temperature = document.getElementById("temperature");
+        const vibration = document.getElementById("vibration");
+
+        temperature.addEventListener("input", () => {
+            document.getElementById("valeur-temperature").textContent =
+                temperature.value;
+        });
+
+        vibration.addEventListener("input", () => {
+            document.getElementById("valeur-vibration").textContent =
+                Number(vibration.value).toFixed(2);
+        });
+    </script>
+</body>
+
+</html>
