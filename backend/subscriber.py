@@ -25,7 +25,7 @@ TOPIC = "usine/mp01/capteurs"
 
 
 def prepare_database():
-    """Créer la table si elle n'existe pas encore."""
+    """Créer les tables nécessaires si elles n'existent pas encore."""
     with psycopg.connect(**DB_CONFIG) as conn:
         with conn.cursor() as cur:
             cur.execute("""
@@ -38,7 +38,20 @@ def prepare_database():
                     simulated BOOLEAN NOT NULL
                 )
             """)
-    print("Table measurements prête.", flush=True)
+
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS alerts (
+                    id BIGSERIAL PRIMARY KEY,
+                    machine_id TEXT NOT NULL,
+                    level TEXT NOT NULL,
+                    started_at TIMESTAMPTZ NOT NULL,
+                    closed_at TIMESTAMPTZ,
+                    temperature_c DOUBLE PRECISION NOT NULL,
+                    vibration_rms_g DOUBLE PRECISION NOT NULL
+                )
+            """)
+
+    print("Tables measurements et alerts prêtes.", flush=True)
 
 
 def validate_message(payload):
@@ -81,7 +94,49 @@ def calculate_status(temperature, vibration):
 
     return "normal"
 
+def update_alert(cur, data):
+    """Gérer l'alerte ouverte pour une machine."""
+    status = calculate_status(
+        data["temperature_c"],
+        data["vibration_rms_g"],
+    )
 
+    cur.execute("""
+        SELECT id, level
+        FROM alerts
+        WHERE machine_id = %s AND closed_at IS NULL
+        ORDER BY id DESC
+        LIMIT 1
+    """, (data["machine_id"],))
+
+    current_alert = cur.fetchone()
+
+    # Si le niveau ne change pas, garder la même alerte.
+    if current_alert and current_alert[1] == status:
+        return
+
+    # Fermer l'ancienne alerte si l'état a changé.
+    if current_alert:
+        cur.execute("""
+            UPDATE alerts
+            SET closed_at = %s
+            WHERE id = %s
+        """, (data["timestamp"], current_alert[0]))
+
+    # Ouvrir une alerte pour warning ou critical.
+    if status in ("warning", "critical"):
+        cur.execute("""
+            INSERT INTO alerts
+                (machine_id, level, started_at,
+                 temperature_c, vibration_rms_g)
+            VALUES (%s, %s, %s, %s, %s)
+        """, (
+            data["machine_id"],
+            status,
+            data["timestamp"],
+            data["temperature_c"],
+            data["vibration_rms_g"],
+        ))
 def on_connect(client, userdata, flags, reason_code, properties):
     if reason_code.is_failure:
         print(f"Connexion MQTT refusée : {reason_code}", flush=True)
@@ -112,6 +167,8 @@ def on_message(client, userdata, message):
                     data["simulated"],
                 ))
                 inserted = cur.rowcount
+                if inserted:
+                    update_alert(cur, data)
 
         if inserted:
             status = calculate_status(
