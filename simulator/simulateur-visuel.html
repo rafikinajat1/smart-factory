@@ -3,37 +3,459 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Simulateur MP-01</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Smart Factory — Simulateur MP-01</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f6fa;
+            color: #1e293b;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: #102d4b;
+            color: white;
+            padding: 24px;
+        }
+
+        .conteneur {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        header h1 {
+            margin: 8px 0;
+            font-size: 28px;
+        }
+
+        header p {
+            margin: 0;
+            color: #c8d9eb;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: #17446b;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        main {
+            padding: 24px;
+        }
+
+        .avertissement {
+            background: #fff8e6;
+            border-left: 4px solid #d79b20;
+            padding: 14px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .grille {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .carte {
+            background: white;
+            border: 1px solid #dce4ec;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 4px 14px rgba(16, 45, 75, 0.05);
+        }
+
+        h2 {
+            font-size: 19px;
+            margin-top: 0;
+            color: #17446b;
+        }
+
+        .sous-texte {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .mesure {
+            background: #f5f9fd;
+            border-radius: 10px;
+            padding: 16px;
+            margin: 15px 0;
+        }
+
+        .ligne-mesure {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .valeur {
+            color: #17446b;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin-top: 16px;
+            accent-color: #1766a4;
+        }
+
+        .boutons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        button {
+            border: 1px solid #b9cddd;
+            background: white;
+            color: #17446b;
+            padding: 10px 14px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover:not(:disabled) {
+            background: #edf5fc;
+        }
+
+        button.principal {
+            background: #1766a4;
+            color: white;
+            border-color: #1766a4;
+        }
+
+        button.principal:hover:not(:disabled) {
+            background: #104e7f;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .statut {
+            background: #f3f6fa;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 15px;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .chaine {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin: 18px 0;
+        }
+
+        .bloc {
+            background: #e8f2ff;
+            border: 1px solid #b9d3e9;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .fleche {
+            color: #64748b;
+            font-weight: bold;
+        }
+
+        .details {
+            margin-top: 18px;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        code {
+            background: #edf2f7;
+            padding: 3px 5px;
+            border-radius: 4px;
+            overflow-wrap: anywhere;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+            padding: 20px;
+        }
+
+        @media (max-width: 750px) {
+            .grille {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 
 <body>
-    <h1>Simulateur virtuel — MP-01</h1>
-    <p>Maquette : aucune mesure n'est encore envoyée.</p>
+    <header>
+        <div class="conteneur">
+            <span class="badge">SIMULATION LOCALE</span>
+            <h1>Smart Factory — Simulateur MP-01</h1>
+            <p>Génération de mesures pour la démonstration</p>
+        </div>
+    </header>
 
-    <p>
-        <label for="temperature">Température (°C) :</label>
-        <input id="temperature" type="range" min="0" max="100" step="1" value="45">
-        <output id="valeur-temperature">45</output> °C
-    </p>
+    <main class="conteneur">
+        <div class="avertissement">
+            <strong>Attention :</strong> les valeurs sont simulées.
+            Elles ne viennent pas de capteurs réels et ne constituent
+            pas un diagnostic industriel.
+        </div>
 
-    <p>
-        <label for="vibration">Vibration (g) :</label>
-        <input id="vibration" type="range" min="0" max="1" step="0.01" value="0.10">
-        <output id="valeur-vibration">0.10</output> g
-    </p>
+        <div class="grille">
+            <!-- Carte 1 : choix des mesures -->
+            <section class="carte">
+                <h2>1. Choisir les mesures</h2>
+                <p class="sous-texte">
+                    Déplace les curseurs ou choisis un scénario de démonstration.
+                </p>
+
+                <div class="mesure">
+                    <div class="ligne-mesure">
+                        <label for="temperature">Température</label>
+                        <span class="valeur">
+                            <output id="valeur-temperature">45</output> °C
+                        </span>
+                    </div>
+
+                    <input id="temperature" type="range" min="0" max="100" step="1" value="45">
+                </div>
+
+                <div class="mesure">
+                    <div class="ligne-mesure">
+                        <label for="vibration">Vibration RMS</label>
+                        <span class="valeur">
+                            <output id="valeur-vibration">0.10</output> g
+                        </span>
+                    </div>
+
+                    <input id="vibration" type="range" min="0" max="1" step="0.01" value="0.10">
+                </div>
+
+                <strong>Scénarios de démonstration</strong>
+
+                <div class="boutons">
+                    <button type="button" data-temperature="45" data-vibration="0.10">
+                        Normal
+                    </button>
+
+                    <button type="button" data-temperature="65" data-vibration="0.10">
+                        Température élevée
+                    </button>
+
+                    <button type="button" data-temperature="75" data-vibration="0.10">
+                        Température critique
+                    </button>
+
+                    <button type="button" data-temperature="45" data-vibration="0.55">
+                        Vibration critique
+                    </button>
+                </div>
+
+                <p class="sous-texte">
+                    Ces scénarios sont pédagogiques. L'état officiel est calculé
+                    par le backend selon ses seuils configurés.
+                </p>
+            </section>
+
+            <!-- Carte 2 : envoi -->
+            <section class="carte">
+                <h2>2. Envoyer les mesures</h2>
+                <p class="sous-texte">
+                    Envoie une mesure ou démarre l'envoi automatique.
+                    Les curseurs restent modifiables pendant l'envoi.
+                </p>
+
+                <div class="boutons">
+                    <button id="envoyer" class="principal" type="button">
+                        Envoyer une mesure
+                    </button>
+                </div>
+
+                <div class="boutons">
+                    <button id="demarrer" type="button">
+                        Démarrer l'envoi automatique
+                    </button>
+
+                    <button id="arreter" type="button" disabled>
+                        Arrêter
+                    </button>
+                </div>
+
+                <div class="statut" aria-live="polite">
+                    <strong>Envoi automatique :</strong>
+                    <span id="etat-automatique">arrêté</span>
+                    <br>
+                    <strong>Dernière action :</strong>
+                    <span id="message">aucune mesure envoyée depuis cette page</span>
+                </div>
+
+                <p class="sous-texte">
+                    Le message de réussite confirme la publication à Mosquitto,
+                    pas l'enregistrement dans la base. Pour vérifier celui-ci,
+                    consulte l'API du backend.
+                </p>
+
+                <p class="sous-texte">
+                    Après l'arrêt des envois, la machine peut passer hors ligne
+                    si le backend ne reçoit plus de mesure.
+                </p>
+            </section>
+
+            <!-- Carte 3 : chaîne -->
+            <section class="carte">
+                <h2>3. Parcours de la mesure</h2>
+
+                <div class="chaine">
+                    <div class="bloc">Simulateur<br>MP-01</div>
+                    <span class="fleche">→</span>
+                    <div class="bloc">Serveur<br>Python local</div>
+                    <span class="fleche">→</span>
+                    <div class="bloc">Broker<br>MQTT</div>
+                    <span class="fleche">→</span>
+                    <div class="bloc">Backend<br>Smart Factory</div>
+                </div>
+
+                <p class="sous-texte">
+                    Ce schéma explique le trajet prévu. Il ne montre pas
+                    automatiquement si tous les services sont connectés.
+                </p>
+            </section>
+
+            <!-- Carte 4 : informations -->
+            <section class="carte">
+                <h2>Informations techniques</h2>
+
+                <div class="details">
+                    <strong>Machine :</strong> MP-01<br>
+                    <strong>Topic MQTT :</strong>
+                    <code>usine/mp01/capteurs</code><br>
+                    <strong>Origine :</strong> données simulées<br>
+                    <strong>Température :</strong> degrés Celsius (°C)<br>
+                    <strong>Vibration :</strong> accélération RMS en g<br>
+                    <strong>Envoi automatique :</strong> environ toutes les 5 secondes
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        Smart Factory · Projet pédagogique · Simulation locale
+    </footer>
 
     <script>
         const temperature = document.getElementById("temperature");
         const vibration = document.getElementById("vibration");
 
-        temperature.addEventListener("input", () => {
+        const boutonEnvoyer = document.getElementById("envoyer");
+        const boutonDemarrer = document.getElementById("demarrer");
+        const boutonArreter = document.getElementById("arreter");
+
+        const message = document.getElementById("message");
+        const etatAutomatique = document.getElementById("etat-automatique");
+
+        let minuterie = null;
+
+        function actualiserAffichage() {
             document.getElementById("valeur-temperature").textContent =
                 temperature.value;
-        });
 
-        vibration.addEventListener("input", () => {
             document.getElementById("valeur-vibration").textContent =
                 Number(vibration.value).toFixed(2);
+        }
+
+        temperature.addEventListener("input", actualiserAffichage);
+        vibration.addEventListener("input", actualiserAffichage);
+
+        actualiserAffichage();
+
+        // Les boutons de scénario modifient les curseurs.
+        document.querySelectorAll("[data-temperature]").forEach((bouton) => {
+            bouton.addEventListener("click", () => {
+                temperature.value = bouton.dataset.temperature;
+                vibration.value = bouton.dataset.vibration;
+                actualiserAffichage();
+            });
+        });
+
+        // Envoyer les valeurs sélectionnées au serveur Python local.
+        boutonEnvoyer.addEventListener("click", async () => {
+            boutonEnvoyer.disabled = true;
+            message.textContent = "envoi en cours…";
+
+            try {
+                const reponse = await fetch("/api/mesure", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        temperature_c: Number(temperature.value),
+                        vibration_rms_g: Number(vibration.value)
+                    })
+                });
+
+                const resultat = await reponse.json();
+
+                if (reponse.ok) {
+                    message.textContent = resultat.message;
+                } else {
+                    message.textContent =
+                        resultat.message || "erreur lors de l'envoi";
+                }
+
+            } catch (erreur) {
+                message.textContent = "impossible de joindre le serveur local";
+
+            } finally {
+                boutonEnvoyer.disabled = false;
+            }
+        });
+
+        // Démarrer avec un envoi immédiat, puis toutes les 5 secondes.
+        boutonDemarrer.addEventListener("click", () => {
+            boutonEnvoyer.click();
+
+            minuterie = setInterval(() => {
+                boutonEnvoyer.click();
+            }, 5000);
+
+            boutonDemarrer.disabled = true;
+            boutonArreter.disabled = false;
+            etatAutomatique.textContent = "actif — environ toutes les 5 secondes";
+        });
+
+        // Arrêter les prochains envois automatiques.
+        boutonArreter.addEventListener("click", () => {
+            clearInterval(minuterie);
+            minuterie = null;
+
+            boutonDemarrer.disabled = false;
+            boutonArreter.disabled = true;
+            etatAutomatique.textContent = "arrêté";
         });
     </script>
 </body>
