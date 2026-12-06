@@ -1,0 +1,5 @@
+measurement_id,machine_id,machine_name,measured_at_utc,received_at_utc,temperature_c,temperature_unit,vibration_rms_g,vibration_unit,vibration_method,status,simulated,origin_label,alert_id,alert_level,alert_condition_status,alert_ack_status,alert_reason,odoo_request_id
+sample-001,MP-01,Motopompe MP-01 (Machine X),2026-01-15T10:30:00Z,2026-01-15T10:30:01Z,45.0,C,0.1,g,rms,normal,true,simulee,,,,,,
+sample-002,MP-01,Motopompe MP-01 (Machine X),2026-01-15T10:30:05Z,2026-01-15T10:30:06Z,65.0,C,0.1,g,rms,warning,true,simulee,a1111111-1111-1111-1111-111111111111,warning,resolved,acknowledged,Température élevée (65.00 °C >= 60.00 °C),
+sample-003,MP-01,Motopompe MP-01 (Machine X),2026-01-15T10:30:10Z,2026-01-15T10:30:11Z,75.0,C,0.1,g,rms,critical,true,simulee,a2222222-2222-2222-2222-222222222222,critical,resolved,unacknowledged,Température critique (75.00 °C >= 70.00 °C),101
+sample-004,MP-01,Motopompe MP-01 (Machine X),2026-01-15T10:30:15Z,2026-01-15T10:30:16Z,45.0,C,0.1,g,rms,normal,true,simulee,,,,,,

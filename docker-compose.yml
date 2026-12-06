@@ -1,4 +1,7 @@
-# Développement local uniquement. Odoo n'est pas lancé ici.
+# Développement local uniquement.
+# Attention : l'instance Odoo 17 existante (port 8069) n'est pas gérée ici.
+# Ne pas lancer `docker compose down -v` afin de préserver les volumes PostgreSQL.
+
 services:
   mosquitto:
     image: eclipse-mosquitto:2
@@ -7,6 +10,7 @@ services:
     volumes:
       - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
     restart: unless-stopped
+
   db:
     image: postgres:16
     environment:
@@ -17,6 +21,33 @@ services:
       - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
       - sf_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-smartfactory} -d ${POSTGRES_DB:-smartfactory}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    profiles: ["backend"]
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      MQTT_HOST: mosquitto
+      MQTT_PORT: 1883
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    restart: unless-stopped
+
 volumes:
   sf_db_data:
