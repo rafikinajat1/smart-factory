@@ -1,4 +1,10 @@
-"""Configuration centralisée chargée depuis .env et variables d'environnement."""
+"""Configuration centralisée chargée depuis .env et variables d'environnement.
+
+Chacun de ces services nécessite des paramètres de configuration.
+
+Au lieu de disperser ces paramètres dans plusieurs fichiers Python, tu les regroupes dans un seul endroit.
+
+C'est le principe de la configuration centralisée."""
 from __future__ import annotations
 
 import logging
