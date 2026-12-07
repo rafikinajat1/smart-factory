@@ -13,6 +13,7 @@ import LoginScreen from './src/screens/LoginScreen'
 import MachineScreen from './src/screens/MachineScreen'
 import HistoryScreen from './src/screens/HistoryScreen'
 import AlertsScreen from './src/screens/AlertsScreen'
+import MaintenanceScreen from './src/screens/MaintenanceScreen'
 import SettingsScreen from './src/screens/SettingsScreen'
 import { C } from './src/theme'
 
@@ -20,6 +21,7 @@ const TABS = [
   { id: 'machine', label: 'Supervision' },
   { id: 'historique', label: 'Historique' },
   { id: 'alertes', label: 'Alertes' },
+  { id: 'maintenance', label: 'Maintenance' },
   { id: 'reglages', label: 'Compte' },
 ]
 
@@ -146,6 +148,7 @@ export default function App() {
           {tab === 'machine' && <MachineScreen goTo={setTab} />}
           {tab === 'historique' && <HistoryScreen />}
           {tab === 'alertes' && <AlertsScreen />}
+          {tab === 'maintenance' && <MaintenanceScreen />}
           {tab === 'reglages' && <SettingsScreen />}
         </View>
 

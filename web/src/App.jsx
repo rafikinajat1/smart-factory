@@ -4,6 +4,7 @@ import Login from './pages/Login.jsx'
 import Machine from './pages/Machine.jsx'
 import History from './pages/History.jsx'
 import Alerts from './pages/Alerts.jsx'
+import Maintenance from './pages/Maintenance.jsx'
 import { useAsync } from './hooks.js'
 import { statusMeta } from './lib/status.js'
 
@@ -11,6 +12,7 @@ const TABS = [
   { id: 'machine', label: 'Supervision' },
   { id: 'historique', label: 'Historique' },
   { id: 'alertes', label: 'Alertes' },
+  { id: 'maintenance', label: 'Maintenance' },
 ]
 
 const fromHash = () => {
@@ -116,6 +118,7 @@ export default function App() {
         {tab === 'machine' && <Machine goTo={goTo} />}
         {tab === 'historique' && <History />}
         {tab === 'alertes' && <Alerts />}
+        {tab === 'maintenance' && <Maintenance />}
       </main>
     </div>
   )
