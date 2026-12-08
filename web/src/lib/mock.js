@@ -86,7 +86,7 @@ export function createMockClient({ getRole = () => 'operator', onUnauthorized } 
     const stale = scenario === 'offline'
     return {
       machine_id: 'MP-01',
-      name: 'Motopompe MP-01 (Machine X)',
+      name: 'Motopompe MP-01',
       location: 'Maquette Smart Factory',
       status: empty ? 'offline' : s.status,
       data_quality: empty ? 'unknown' : stale ? 'stale' : 'ok',

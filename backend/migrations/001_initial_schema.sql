@@ -120,7 +120,7 @@ INSERT INTO machines (
 )
 VALUES (
     'MP-01',
-    'Motopompe MP-01 (Machine X)',
+    'Motopompe MP-01',
     'Maquette Smart Factory',
     'offline',
     'unknown',

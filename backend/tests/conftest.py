@@ -22,7 +22,7 @@ class InMemoryRepository:
         self.machines: dict[str, dict] = {
             "MP-01": {
                 "machine_id": "MP-01",
-                "name": "Motopompe MP-01 (Machine X)",
+                "name": "Motopompe MP-01",
                 "location": "Maquette Smart Factory",
                 "status": "offline",
                 "data_quality": "unknown",
