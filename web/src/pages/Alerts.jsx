@@ -4,6 +4,7 @@ import { useAsync } from '../hooks.js'
 import { LevelBadge, ConditionTag, AckTag, SimBadge } from '../components/Badges.jsx'
 import { Loading, Empty, ErrorBox, Pagination } from '../components/States.jsx'
 import { errorMessage } from '../lib/api.js'
+import { useToast } from '../components/Toast.jsx'
 import { fmtDateTime, fmtUtc, fmtTemp, fmtVib } from '../lib/format.js'
 
 const CAN_ACK = ['operator', 'admin']
@@ -16,6 +17,8 @@ export default function Alerts() {
   const [offset, setOffset] = useState(0)
   const limit = 25
   const [openId, setOpenId] = useState(null)
+  const [q, setQ] = useState('')
+  const toast = useToast()
 
   const { data, error, loading, reload } = useAsync(
     () => api.alerts({
@@ -31,13 +34,19 @@ export default function Alerts() {
   )
 
   const change = (setter) => (e) => { setter(e.target.value); setOffset(0) }
-  const items = data?.items || []
-  const selected = items.find((a) => a.alert_id === openId)
+  const all = data?.items || []
+  const term = q.trim().toLowerCase()
+  const items = term ? all.filter((a) => `${a.reason} ${a.machine_id} ${a.level}`.toLowerCase().includes(term)) : all
+  const selected = all.find((a) => a.alert_id === openId)
 
   return (
     <div className="stack">
       <section className="card filters" aria-label="Filtres">
         <div className="row">
+          <label className="grow">
+            <span>Recherche (page affichée)</span>
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Raison, machine, niveau…" />
+          </label>
           <label>
             <span>État de la condition</span>
             <select value={condition} onChange={change(setCondition)}>
@@ -103,7 +112,7 @@ export default function Alerts() {
           canAck={CAN_ACK.includes(session.role)}
           role={session.role}
           onClose={() => setOpenId(null)}
-          onAck={async (note) => { await api.ack(selected.alert_id, note); await reload() }}
+          onAck={async (note) => { await api.ack(selected.alert_id, note); toast.push('Alerte acquittée.', 'success'); await reload() }}
         />
       )}
     </div>

@@ -14,6 +14,7 @@ import MachineScreen from './src/screens/MachineScreen'
 import HistoryScreen from './src/screens/HistoryScreen'
 import AlertsScreen from './src/screens/AlertsScreen'
 import MaintenanceScreen from './src/screens/MaintenanceScreen'
+import KpiScreen from './src/screens/KpiScreen'
 import SettingsScreen from './src/screens/SettingsScreen'
 import { C } from './src/theme'
 
@@ -22,6 +23,7 @@ const TABS = [
   { id: 'historique', label: 'Historique' },
   { id: 'alertes', label: 'Alertes' },
   { id: 'maintenance', label: 'Maintenance' },
+  { id: 'kpi', label: 'KPI' },
   { id: 'reglages', label: 'Compte' },
 ]
 
@@ -149,6 +151,7 @@ export default function App() {
           {tab === 'historique' && <HistoryScreen />}
           {tab === 'alertes' && <AlertsScreen />}
           {tab === 'maintenance' && <MaintenanceScreen />}
+          {tab === 'kpi' && <KpiScreen />}
           {tab === 'reglages' && <SettingsScreen />}
         </View>
 
@@ -163,7 +166,7 @@ export default function App() {
               accessibilityLabel={t.id === 'alertes' && active > 0 ? `Alertes, ${active} actives` : t.label}
             >
               <View style={[st.tabInner, tab === t.id && st.tabOn]}>
-                <Text style={[st.tabText, tab === t.id && { color: C.accent, fontWeight: '700' }]}>{t.label}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={[st.tabText, tab === t.id && { color: C.accent, fontWeight: '700' }]}>{t.label}</Text>
                 {t.id === 'alertes' && active > 0 ? (
                   <View style={st.pill}><Text style={st.pillText}>{active}</Text></View>
                 ) : null}
@@ -207,9 +210,9 @@ const st = StyleSheet.create({
   demoText: { color: '#FBBF24', fontWeight: '700', fontSize: 11, letterSpacing: 1 },
   tabs: { flexDirection: 'row', backgroundColor: C.card, borderTopWidth: 1, borderTopColor: C.line },
   tab: { flex: 1, minHeight: 54, alignItems: 'center', justifyContent: 'center' },
-  tabInner: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 8, paddingHorizontal: 8, borderTopWidth: 2, borderTopColor: 'transparent' },
+  tabInner: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingVertical: 8, paddingHorizontal: 2, borderTopWidth: 2, borderTopColor: 'transparent' },
   tabOn: { borderTopColor: C.accent },
-  tabText: { color: C.muted, fontSize: 12, fontWeight: '500' },
+  tabText: { color: C.muted, fontSize: 11, fontWeight: '500' },
   pill: { backgroundColor: C.crit, borderRadius: 10, minWidth: 18, paddingHorizontal: 5, alignItems: 'center' },
   pillText: { color: '#fff', fontSize: 11, fontWeight: '700' },
 })

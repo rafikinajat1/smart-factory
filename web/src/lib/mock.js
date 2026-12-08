@@ -195,6 +195,23 @@ export function createMockClient({ getRole = () => 'operator', onUnauthorized } 
       if (ack_status) items = items.filter((a) => a.ack_status === ack_status)
       return { total: items.length, limit, offset, items: items.slice(offset, offset + limit) }
     },
+    async ingestionErrors({ limit = 50 } = {}) {
+      await guard()
+      if (getRole() === 'viewer') throw new ApiError('forbidden', 403, ERROR_MESSAGES.forbidden)
+      const now = Date.now()
+      const items = scenario === 'vide' ? [] : [
+        { error_id: 3, received_at: iso(now - 8 * 60e3), topic: 'smartfactory/MP-01/telemetry', payload_preview: '{"temperature_c": 412.0, ...}', error_code: 'OUT_OF_RANGE', error_detail: 'Température hors plage physique (412.0 °C)', machine_id: 'MP-01', measurement_id: null },
+        { error_id: 2, received_at: iso(now - 95 * 60e3), topic: 'smartfactory/MP-01/telemetry', payload_preview: '{"vibration_rms_g": "abc", ...}', error_code: 'INVALID_TYPE', error_detail: 'vibration_rms_g doit être numérique', machine_id: 'MP-01', measurement_id: null },
+        { error_id: 1, received_at: iso(now - 5 * 3600e3), topic: 'smartfactory/MP-01/telemetry', payload_preview: null, error_code: 'MALFORMED_JSON', error_detail: 'JSON illisible', machine_id: null, measurement_id: null },
+      ]
+      return items.slice(0, limit)
+    },
+    async odooRetry() {
+      await guard()
+      if (getRole() !== 'admin') throw new ApiError('forbidden', 403, ERROR_MESSAGES.forbidden)
+      await delay(300)
+      return { reset: 0, processed: 0, sent: 0, failed: 0 }
+    },
     async ack(alertId, note) {
       await guard()
       if (getRole() === 'viewer') throw new ApiError('forbidden', 403, ERROR_MESSAGES.forbidden)

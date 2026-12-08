@@ -30,7 +30,7 @@ describe('Vue machine', () => {
   it('critique : affiche Critique et la raison fournie par l’API', async () => {
     mount('critical')
     await waitFor(() => expect(document.querySelector('.plate')?.dataset.status).toBe('critical'))
-    expect(screen.getByText(/Température critique/)).toBeTruthy()
+    expect(screen.getAllByText(/Température critique/).length).toBeGreaterThan(0)
   })
   it('offline : n’est PAS présenté comme normal', async () => {
     mount('offline')
@@ -138,5 +138,22 @@ describe('Connexion', () => {
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('incorrect'))
     expect(sessionStorage.getItem('sf.session')).toBeNull()
     vi.unstubAllGlobals()
+  })
+})
+
+describe('KPI maintenance', () => {
+  it('affiche les indicateurs et les graphiques à partir des alertes', async () => {
+    mount('normal')
+    window.location.hash = 'kpi'
+    await waitFor(() => expect(screen.getByLabelText('Indicateurs clés')).toBeTruthy())
+    expect(screen.getByTestId('kpi-MTTR')).toBeTruthy()
+    expect(screen.getByTestId('kpi-Disponibilité').textContent).toMatch(/%/)
+    expect(document.querySelectorAll('.bar-chart svg').length).toBe(3)
+  })
+  it('erreur réseau : message et bouton Réessayer', async () => {
+    mount('erreur-reseau')
+    window.location.hash = 'kpi'
+    await waitFor(() => expect(screen.getAllByRole('alert').length).toBeGreaterThan(0))
+    expect(screen.getAllByText('Réessayer').length).toBeGreaterThan(0)
   })
 })

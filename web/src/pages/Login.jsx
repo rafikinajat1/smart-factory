@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useSession } from '../session.jsx'
 import { errorMessage } from '../lib/api.js'
 import { ENABLE_DEMO } from '../lib/config.js'
+import { useTheme } from '../theme.jsx'
+import Icon from '../components/Icons.jsx'
 
 export default function Login() {
   const { login, loginDemo, notice } = useSession()
@@ -10,6 +12,8 @@ export default function Login() {
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
   const [demoRole, setDemoRole] = useState('operator')
+  const [show, setShow] = useState(false)
+  const { theme, toggle } = useTheme()
 
   async function submit(e) {
     e.preventDefault()
@@ -22,7 +26,22 @@ export default function Login() {
 
   return (
     <main className="login">
+      <aside className="login__hero" aria-hidden="true">
+        <div className="login__hero-brand">
+          <div className="brand__icon">
+            <svg width="22" height="22" viewBox="0 0 32 32">
+              <path d="M4 20h6l4-11 5 16 4-11h5" stroke="currentColor" strokeWidth="2.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+          <span className="brand__name">Smart Factory</span>
+        </div>
+        <h2>Supervision industrielle en temps réel</h2>
+        <p>Températures, vibrations, alertes et maintenance de vos équipements dans une seule interface.</p>
+      </aside>
       <section className="login__panel">
+        <button type="button" className="icon-btn login__theme" onClick={toggle} aria-label={theme === 'dark' ? 'Passer au thème clair' : 'Passer au thème sombre'}>
+          <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+        </button>
         <div className="login__brand">
           <div className="login__logo" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 32 32">
@@ -44,7 +63,12 @@ export default function Login() {
           </label>
           <label>
             <span>Mot de passe</span>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+            <span className="field">
+              <input type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+              <button type="button" className="field__toggle" onClick={() => setShow((v) => !v)} aria-label={show ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} aria-pressed={show}>
+                <Icon name={show ? 'eyeOff' : 'eye'} size={18} />
+              </button>
+            </span>
           </label>
           {error && <div className="errorbox errorbox--compact" role="alert"><p>{error}</p></div>}
           <button className="btn btn--primary btn--full" disabled={busy || !username || !password}>
@@ -57,8 +81,9 @@ export default function Login() {
             <span className="demo__title">Accès démonstration</span>
             <div className="demo__row">
               <select value={demoRole} onChange={(e) => setDemoRole(e.target.value)} aria-label="Rôle de démonstration">
-                <option value="viewer">Viewer</option>
-                <option value="operator">Operator</option>
+                <option value="viewer">Viewer (lecture seule)</option>
+                <option value="operator">Opérateur</option>
+                <option value="admin">Administrateur</option>
               </select>
               <button className="btn" type="button" onClick={() => loginDemo(demoRole)}>Ouvrir</button>
             </div>

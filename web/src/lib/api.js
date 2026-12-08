@@ -10,7 +10,7 @@ export class ApiError extends Error {
 export const ERROR_MESSAGES = {
   credentials: 'Identifiant ou mot de passe incorrect.',
   auth: 'Session expirée ou invalide. Reconnectez-vous.',
-  forbidden: 'Droits insuffisants : cette action est réservée au rôle opérateur.',
+  forbidden: 'Droits insuffisants : action non autorisée pour votre rôle.',
   notfound: 'Ressource introuvable (machine ou alerte inconnue).',
   validation: 'Requête refusée par le serveur : vérifiez les filtres saisis.',
   server: 'Le serveur rencontre un problème. Réessayez dans un instant.',
@@ -77,6 +77,8 @@ export function createHttpClient({ baseUrl, getToken, onUnauthorized, timeoutMs 
     latest: (machineId) => request(`/machines/${encodeURIComponent(machineId)}/latest`),
     measurements: (machineId, params) => request(`/machines/${encodeURIComponent(machineId)}/measurements`, { query: params }),
     alerts: (params) => request('/alerts', { query: params }),
+    ingestionErrors: (params) => request('/ingestion-errors', { query: params }),
+    odooRetry: () => request('/odoo/retry', { method: 'POST' }),
     ack: (alertId, note) =>
       request(`/alerts/${encodeURIComponent(alertId)}/ack`, { method: 'PATCH', body: note ? { note } : {} }),
   }
